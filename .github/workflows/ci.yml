@@ -16,12 +16,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# packages: read lets GITHUB_TOKEN install @improvemess/lib-habits-share from
-# GitHub Packages (npm.pkg.github.com requires auth even for public packages).
+# @improvemess/lib-habits-share lives in a different repo, so the ephemeral
+# GITHUB_TOKEN (scoped to this repo only) cannot read its GitHub Packages
+# npm registry entry — a PAT with read:packages, stored as the
+# PACKAGES_READ_TOKEN secret, is used for npm/Docker installs instead.
 permissions:
   contents: read
   pull-requests: read
-  packages: read
 
 jobs:
   changes:
@@ -87,7 +88,7 @@ jobs:
           scope: '@improvemess'
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: npm run lint:${{ matrix.linter }}
 
   lint-docs:
@@ -111,7 +112,7 @@ jobs:
           scope: '@improvemess'
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: npm run lint:${{ matrix.linter }}
 
   test:
@@ -129,7 +130,7 @@ jobs:
           scope: '@improvemess'
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: npm test
         env:
           JWT_SECRET: test-jwt-secret
@@ -151,7 +152,7 @@ jobs:
           load: true
           tags: habits-share-server:ci
           secrets: |
-            npmtoken=${{ secrets.GITHUB_TOKEN }}
+            npmtoken=${{ secrets.PACKAGES_READ_TOKEN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke test
@@ -182,7 +183,7 @@ jobs:
           scope: '@improvemess'
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: npm run lint:audit
 
   # Single required status check: path-filtered jobs above report "skipped" for
