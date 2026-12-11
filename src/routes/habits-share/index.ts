@@ -1,1 +1,1 @@
-export { openApiPaths, createHabitsShareRouter, HabitsShareService } from './habits-share.js';
+export { openApiPaths, createHabitsShareRouter } from './habits-share.js';

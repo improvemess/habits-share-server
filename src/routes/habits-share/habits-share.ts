@@ -1,11 +1,14 @@
 import { Router, type Request, type Response } from 'express';
 import { type OpenAPIV3 } from 'openapi-types';
 import { requireScope } from '../../middleware/require-scope.js';
-import { HabitsShareService } from './habits-share.service.js';
-import { parseFieldsParam, selectFields, selectFieldsList } from './fields.js';
-import type { HabitEntriesResult, HabitListItem } from './habits-share.types.js';
-
-export { HabitsShareService };
+import {
+  parseFieldsParam,
+  selectFields,
+  selectFieldsList,
+  type HabitEntriesResult,
+  type HabitListItem,
+  type HabitOverviewService,
+} from '@improvemess/lib-habits-share';
 
 const DEFAULT_LIST_FIELDS: (keyof HabitListItem)[] = [
   'shareId',
@@ -88,7 +91,7 @@ export const openApiPaths: OpenAPIV3.PathsObject = {
   },
 };
 
-export function createHabitsShareRouter(service: HabitsShareService): Router {
+export function createHabitsShareRouter(service: HabitOverviewService): Router {
   const router = Router();
 
   router.get('/', requireScope('habits-share:read'), async (req: Request, res: Response) => {

@@ -6,7 +6,8 @@ import swaggerUi from 'swagger-ui-express';
 import { jwtAuth } from './middleware/jwt-auth.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createTokenRouter } from './routes/token.js';
-import { createHabitsShareRouter, HabitsShareService } from './routes/habits-share/index.js';
+import { HabitOverviewService } from '@improvemess/lib-habits-share';
+import { createHabitsShareRouter } from './routes/habits-share/index.js';
 import { createMcpRouter } from './mcp/mcp-router.js';
 import { openApiSpec } from './openapi.js';
 
@@ -17,7 +18,7 @@ const tokenRateLimit = rateLimit({
   legacyHeaders: false,
 });
 
-export function createApp(habitsShareService?: HabitsShareService): express.Application {
+export function createApp(habitsShareService?: HabitOverviewService): express.Application {
   const app = express();
 
   app.use(helmet());
@@ -34,7 +35,7 @@ export function createApp(habitsShareService?: HabitsShareService): express.Appl
 
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
-  const habitsShare = habitsShareService ?? HabitsShareService.createInstance();
+  const habitsShare = habitsShareService ?? HabitOverviewService.createInstance();
 
   app.use('/api/v1/token', tokenRateLimit, createTokenRouter());
   app.use('/api/v1/habits-share', jwtAuth, createHabitsShareRouter(habitsShare));

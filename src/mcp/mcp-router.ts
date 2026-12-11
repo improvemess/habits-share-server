@@ -1,10 +1,10 @@
 import { Router, type Request, type Response } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import type { HabitsShareService } from '../routes/habits-share/index.js';
+import type { HabitOverviewService } from '@improvemess/lib-habits-share';
 import { createMcpServer } from './mcp-server.js';
 import { runWithAuth } from './auth-context.js';
 
-export function createMcpRouter(habitsShareService: HabitsShareService): Router {
+export function createMcpRouter(habitsShareService: HabitOverviewService): Router {
   const router = Router();
 
   router.post('/', async (req: Request, res: Response) => {

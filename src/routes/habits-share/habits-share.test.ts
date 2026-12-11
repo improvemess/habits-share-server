@@ -3,8 +3,11 @@ import supertest from 'supertest';
 import type { Application } from 'express';
 import { createApp } from '../../app.js';
 import { issueToken } from '../../token-codec.js';
-import type { HabitsShareService } from './habits-share.service.js';
-import type { HabitEntriesResult, HabitListItem } from './habits-share.types.js';
+import type {
+  HabitEntriesResult,
+  HabitListItem,
+  HabitOverviewService,
+} from '@improvemess/lib-habits-share';
 
 const shareEntry = {
   shareId: 'share-1',
@@ -53,8 +56,8 @@ const habitEntries: HabitEntriesResult = {
   completionRateLast30Days: 0.1,
 };
 
-function appWithMockService(service: Partial<HabitsShareService>): Application {
-  return createApp(service as HabitsShareService);
+function appWithMockService(service: Partial<HabitOverviewService>): Application {
+  return createApp(service as HabitOverviewService);
 }
 
 describe('GET /api/v1/habits-share', () => {

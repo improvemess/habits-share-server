@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { requireMcpCredentials, requireMcpScope } from '../auth-context.js';
-import type { HabitsShareService } from '../../routes/habits-share/index.js';
-import type {
-  HabitEntriesResult,
-  HabitEntryItem,
-  HabitListItem,
-} from '../../routes/habits-share/habits-share.types.js';
+import {
+  toTsv,
+  tsvCell,
+  type HabitEntriesResult,
+  type HabitEntryItem,
+  type HabitListItem,
+  type HabitOverviewService,
+} from '@improvemess/lib-habits-share';
 
 const DEFAULT_LIST_FIELDS: (keyof HabitListItem)[] = [
   'shareId',
@@ -23,18 +25,7 @@ const fieldsInput = z
   .optional()
   .describe('Fields (columns) to return. Omit for a small default set.');
 
-function cell(value: unknown): string {
-  if (value === undefined) return '';
-  return String(value);
-}
-
-function toTsv<T extends Record<string, unknown>>(rows: T[], fields: string[]): string {
-  const header = fields.join('\t');
-  const body = rows.map((row) => fields.map((field) => cell(row[field])).join('\t'));
-  return [header, ...body].join('\n');
-}
-
-export function registerHabitsShareTools(server: McpServer, service: HabitsShareService): void {
+export function registerHabitsShareTools(server: McpServer, service: HabitOverviewService): void {
   server.registerTool(
     'habits_share_list',
     {
@@ -108,7 +99,7 @@ export function registerHabitsShareTools(server: McpServer, service: HabitsShare
           result.status,
           result.revision,
           result.currentStatus,
-          cell(result.lastCheckInDate),
+          tsvCell(result.lastCheckInDate),
           result.currentStreakDays,
           result.completionRateLast30Days,
         ].join('\t'),

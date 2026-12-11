@@ -32,7 +32,9 @@ This repo is the **stateless, self-hosted, single-user** variant: credentials ar
 token and nothing is stored. [`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server)
 is the public multi-tenant variant (OAuth, per-user encrypted blob of shares). Keep the read
 tools, `fields` handling and TSV output behaviorally identical in both; shared code should live in
-one place rather than be copied (see the extraction work tracked in this repo's issues). New
+one place rather than be copied: the service that lists/reads shares, the `fields` helpers and
+TSV rendering live in the `habit-overview` domain of `@improvemess/lib-habits-share`; only the
+Express/MCP wiring is here. New
 features that only make sense with multiple users (OAuth, add/remove shares, rate limits per
 tenant) belong in `habits-mcp-server`, not here.
 
