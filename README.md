@@ -1,10 +1,10 @@
 # habits-share-server
 
-API and MCP server for reading end-to-end encrypted [uhabits](https://github.com/oliverlorenz/uhabits)
+API and MCP server for reading end-to-end encrypted [Improvemess Habits](https://github.com/improvemess/habits)
 shares — habits a friend shared with you via
 [`habits-server`](https://github.com/improvemess/habits-server).
 
-- **Stateless:** there is no database. A share's credentials (its id, the uhabits-server base URL,
+- **Stateless:** there is no database. A share's credentials (its id, the habits-server base URL,
   a reader token, and the share key) travel encrypted inside your own API token, resolved per
   request — never stored server-side.
 - **Still end-to-end encrypted:** this server decrypts a share's data locally, using

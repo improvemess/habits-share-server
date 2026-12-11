@@ -10,7 +10,7 @@ export const openApiSpec: OpenAPIV3.Document = {
     title: 'habits-share-server API',
     version: process.env.APP_VERSION ?? 'dev',
     description:
-      'Reads end-to-end encrypted uhabits shares. The server never sees a share key as ' +
+      'Reads end-to-end encrypted Improvemess Habits shares. The server never sees a share key as ' +
       'plaintext except inside the per-request token; it decrypts share data locally and ' +
       'returns only plaintext results.',
   },

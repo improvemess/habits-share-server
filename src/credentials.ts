@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Single source of truth — used by token issuance and auth middleware.
  *
  * A share's key never touches a server as plaintext bytes: it is carried
- * base64url-encoded, exactly as it appears in a uhabits invite link's URL
+ * base64url-encoded, exactly as it appears in an Improvemess Habits invite link's URL
  * fragment (`#k=<key>&v=1`), and only decoded to a `Buffer` right before
  * `@improvemess/lib-habits-share` uses it to open a share's ciphertext.
  */

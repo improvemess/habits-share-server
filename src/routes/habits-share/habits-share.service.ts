@@ -20,7 +20,7 @@ function findShare(shares: ShareConfig[], shareIdOrLabel: string): ShareConfig |
 
 /**
  * Wraps `@improvemess/lib-habits-share` for this server: resolves a share's
- * current, decrypted state against its own uhabits-server and derives a
+ * current, decrypted state against its own habits-server and derives a
  * compact summary. Holds no state of its own — share credentials come from
  * the caller's token on every call (see `src/credentials.ts`).
  */
