@@ -1,4 +1,10 @@
-import { ShareSyncService } from '@improvemess/lib-habits-share';
+import {
+  InvalidInviteUrlError,
+  InviteRedeemError,
+  ShareSyncService,
+  parseInviteUrl,
+  type InviteLink,
+} from '@improvemess/lib-habits-share';
 
 /**
  * Redeems an Improvemess Habits invite link and prints the resulting share entry, ready
@@ -15,24 +21,28 @@ if (inviteUrl === undefined || label === undefined) {
   process.exit(0);
 }
 
-const url = new URL(inviteUrl);
-const fragment = new URLSearchParams(url.hash.replace(/^#/, ''));
-const key = fragment.get('k');
-const code = url.pathname.split('/').filter((segment) => segment !== '').pop();
-const serverBaseUrl = `${url.protocol}//${url.host}`;
-
-if (key === null || key === '' || code === undefined || code === '') {
-  console.error('Error: could not parse "k" (key) and/or the invite code from the URL');
-  process.exit(1);
+let link: InviteLink;
+try {
+  link = parseInviteUrl(inviteUrl);
+} catch (error) {
+  if (error instanceof InvalidInviteUrlError) {
+    console.error(`Error: ${error.message}`);
+    process.exit(1);
+  }
+  throw error;
 }
+const { serverBaseUrl, code, key } = link;
 
-const { shareId, readerToken } = await ShareSyncService.createInstance().redeemInviteOrFail(
-  serverBaseUrl,
-  code,
-  displayName,
-);
+const credentials = await ShareSyncService.createInstance()
+  .redeemInviteOrFail(serverBaseUrl, code, displayName)
+  .catch((error: unknown) => {
+    if (error instanceof InviteRedeemError) {
+      console.error(`Error: the invite is ${error.reason}; ask the sharer for a new invite.`);
+      process.exit(1);
+    }
+    throw error;
+  });
+const { shareId, readerToken } = credentials;
 
 console.log('\nShare entry (add to a credentials file under "habitsShare.shares"):\n');
-console.log(
-  JSON.stringify({ shareId, label, serverBaseUrl, readerToken, key }, null, 2),
-);
+console.log(JSON.stringify({ shareId, label, serverBaseUrl, readerToken, key }, null, 2));
