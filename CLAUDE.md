@@ -26,6 +26,16 @@ lives in [`@improvemess/lib-habits-share`](https://github.com/improvemess/lib-ha
 repository only wires auth, HTTP/MCP transport and response shaping around it. It is stateless and
 does no business logic itself.
 
+### Relationship to habits-mcp-server
+
+This repo is the **stateless, self-hosted, single-user** variant: credentials are embedded in the
+token and nothing is stored. [`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server)
+is the public multi-tenant variant (OAuth, per-user encrypted blob of shares). Keep the read
+tools, `fields` handling and TSV output behaviorally identical in both; shared code should live in
+one place rather than be copied (see the extraction work tracked in this repo's issues). New
+features that only make sense with multiple users (OAuth, add/remove shares, rate limits per
+tenant) belong in `habits-mcp-server`, not here.
+
 ### Auth — stateless, credentials embedded in the token
 
 There is no database and no admin UI. A share's credentials (its id, the habits-server base URL,
