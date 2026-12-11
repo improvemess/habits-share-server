@@ -1,7 +1,7 @@
 import { ShareSyncService } from '@improvemess/lib-habits-share';
 
 /**
- * Redeems a uhabits invite link and prints the resulting share entry, ready
+ * Redeems an Improvemess Habits invite link and prints the resulting share entry, ready
  * to paste into a credentials file for `npm run generate-token`. This
  * server never stores it — the link's key fragment only ever touches this
  * one-off local process.

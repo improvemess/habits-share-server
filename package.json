@@ -2,7 +2,7 @@
   "name": "@improvemess/habits-share-server",
   "version": "0.0.0",
   "private": true,
-  "description": "API and MCP server for reading end-to-end encrypted uhabits shares",
+  "description": "API and MCP server for reading end-to-end encrypted Improvemess Habits shares",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

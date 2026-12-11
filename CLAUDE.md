@@ -12,7 +12,7 @@ npx vitest run src/routes/habits-share   # Single file
 npm test                            # build + tests with coverage (80% threshold)
 npm run lint                        # ESLint + Prettier + tsc --noEmit + knip + markdownlint
 npm run generate-token -- habits-share:read --credentials=shares.json   # Issue a local API token
-npm run redeem-invite -- "<invite-url>" "<label>"                        # Redeem a uhabits invite link
+npm run redeem-invite -- "<invite-url>" "<label>"                        # Redeem an Improvemess Habits invite link
 ```
 
 The package is **ESM-only**: relative imports need explicit `.js` extensions. It needs Node ≥ 22.
@@ -20,15 +20,15 @@ The package is **ESM-only**: relative imports need explicit `.js` extensions. It
 ## Architecture
 
 This server provides an HTTP API and an MCP server for reading end-to-end encrypted
-[uhabits](https://github.com/oliverlorenz/uhabits) shares — habits a friend shared with you via
-[uhabits-server](https://github.com/improvemess/habits-server). All decryption and sync logic
+[Improvemess Habits](https://github.com/improvemess/habits) shares — habits a friend shared with
+you via [habits-server](https://github.com/improvemess/habits-server). All decryption and sync logic
 lives in [`@improvemess/lib-habits-share`](https://github.com/improvemess/lib-habits-share); this
 repository only wires auth, HTTP/MCP transport and response shaping around it. It is stateless and
 does no business logic itself.
 
 ### Auth — stateless, credentials embedded in the token
 
-There is no database and no admin UI. A share's credentials (its id, the uhabits-server base URL,
+There is no database and no admin UI. A share's credentials (its id, the habits-server base URL,
 a reader token, and the share key) are embedded **encrypted inside an API token**, exactly the way
 [`com_oliverlorenz_api`](https://github.com/oliverlorenz/com_oliverlorenz_api) embeds per-service
 credentials — see that repo's `CLAUDE.md` for the full rationale.
@@ -42,11 +42,11 @@ credentials — see that repo's `CLAUDE.md` for the full rationale.
   `requireScope('habits-share:read')`; MCP tools call `requireMcpScope`/`requireMcpCredentials`
   from [src/mcp/auth-context.ts](src/mcp/auth-context.ts) (an `AsyncLocalStorage`, since MCP tool
   handlers don't get `req` directly).
-- The only scope today is `habits-share:read` — reader tokens from uhabits-server are read-only
+- The only scope today is `habits-share:read` — reader tokens from habits-server are read-only
   anyway, so there is no write path here. See [src/scopes.ts](src/scopes.ts).
 - Getting a share's credentials in the first place: `npm run redeem-invite -- "<invite-url>"
   "<label>"` calls `ShareSyncService.redeemInviteOrFail` from `@improvemess/lib-habits-share`
-  against the invite link's embedded uhabits-server, and prints a share entry to paste into a
+  against the invite link's embedded habits-server, and prints a share entry to paste into a
   credentials file for `generate-token`. The share key (the link's `#k=` fragment) only ever
   touches that one local process — this server never stores it.
 
