@@ -1,6 +1,6 @@
 # habits-share-server
 
-API and MCP server for reading end-to-end encrypted [Improvemess Habits](https://github.com/improvemess/habits)
+REST API for reading end-to-end encrypted [Improvemess Habits](https://github.com/improvemess/habits)
 shares — habits a friend shared with you via
 [`habits-server`](https://github.com/improvemess/habits-server).
 
@@ -10,24 +10,16 @@ shares — habits a friend shared with you via
 - **Still end-to-end encrypted:** this server decrypts a share's data locally, using
   [`@improvemess/lib-habits-share`](https://github.com/improvemess/lib-habits-share), on every
   request. It never persists a share key to disk.
-- **API and MCP:** a small REST API under `/api/v1`, and the same functionality as MCP tools under
-  `/mcp`, so an LLM can list and read shared habits directly.
+- **Sharing only:** a small REST API under `/api/v1` to list and read shared habits. There is no
+  MCP endpoint; for LLM access use [`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server).
 
-## Which server should I use?
+## Relationship to habits-mcp-server
 
-There are two ways to let an LLM read habits shared with you:
-
-| | `habits-share-server` (this repo) | [`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server) |
-| --- | --- | --- |
-| Hosting | Self-hosted, for yourself | One public, multi-tenant instance |
-| Users | Single user | Many users, each sees only their own shares |
-| Setup | Redeem invites locally, issue an API token | Connect Claude.ai via OAuth, add invite links in the browser |
-| State | None; credentials live encrypted in your token | Encrypted blob per user, keyed by a connect code |
-| Trust | You run it, you trust yourself | The operator can read habits while a request is processed |
-
-Use this server if you want full control and are happy to run it yourself. Use the multi-tenant
-server if you just want to connect Claude.ai without hosting anything. Both read shares through
-the same library and expose the same read tools, so their behavior should not diverge.
+This server is the stateless, self-hosted, single-user **REST API** for habits shared with you.
+Everything MCP- or OAuth-related lives in
+[`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server), the public multi-tenant
+MCP server where you connect Claude.ai and add your shares in the browser. Use this server if you
+want a plain API under your own control; use that one if you want an LLM to read your shares.
 
 ## Getting a share's credentials
 
@@ -58,7 +50,7 @@ the same library and expose the same read tools, so their behavior should not di
    npm run generate-token -- habits-share:read --credentials=shares.json --expires=365d
    ```
 
-4. Use that token as `Authorization: Bearer <token>` against the API or `/mcp`.
+4. Use that token as `Authorization: Bearer <token>` against the API.
 
 ## API
 
@@ -69,13 +61,6 @@ the same library and expose the same read tools, so their behavior should not di
   summary for one share (matched by id or by its label).
 
 Both accept `?fields=a,b,c` to select which fields come back; full docs and schemas at `/docs`.
-
-## MCP tools
-
-- `habits_share_list` — TSV table, one row per share.
-- `habits_share_get_entries` — a one-row TSV summary plus a TSV table of entries for one share.
-
-Both accept an optional `fields` array to choose columns.
 
 ## Installation
 

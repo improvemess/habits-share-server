@@ -19,24 +19,21 @@ The package is **ESM-only**: relative imports need explicit `.js` extensions. It
 
 ## Architecture
 
-This server provides an HTTP API and an MCP server for reading end-to-end encrypted
+This server provides an HTTP API for reading end-to-end encrypted
 [Improvemess Habits](https://github.com/improvemess/habits) shares — habits a friend shared with
 you via [habits-server](https://github.com/improvemess/habits-server). All decryption and sync logic
 lives in [`@improvemess/lib-habits-share`](https://github.com/improvemess/lib-habits-share); this
-repository only wires auth, HTTP/MCP transport and response shaping around it. It is stateless and
+repository only wires auth, HTTP transport and response shaping around it. It is stateless and
 does no business logic itself.
 
 ### Relationship to habits-mcp-server
 
-This repo is the **stateless, self-hosted, single-user** variant: credentials are embedded in the
-token and nothing is stored. [`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server)
-is the public multi-tenant variant (OAuth, per-user encrypted blob of shares). Keep the read
-tools, `fields` handling and TSV output behaviorally identical in both; shared code should live in
-one place rather than be copied: the service that lists/reads shares, the `fields` helpers and
-TSV rendering live in the `habit-overview` domain of `@improvemess/lib-habits-share`; only the
-Express/MCP wiring is here. New
-features that only make sense with multiple users (OAuth, add/remove shares, rate limits per
-tenant) belong in `habits-mcp-server`, not here.
+This repo is the **stateless, self-hosted, single-user REST API** for shares. It deliberately has
+**no MCP endpoint**: everything MCP- or OAuth-related belongs in
+[`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server), the public multi-tenant
+variant. Do not add MCP tools, `/mcp` or the MCP SDK here. Keep the REST read behavior and the
+`fields` handling consistent with that server; shared logic (the service that lists/reads shares,
+the `fields` helpers) lives in the `habit-overview` domain of `@improvemess/lib-habits-share`.
 
 ### Auth — stateless, credentials embedded in the token
 
@@ -50,10 +47,7 @@ credentials — see that repo's `CLAUDE.md` for the full rationale.
   `credentials.habitsShare.shares[]`. The single source of truth for that shape is
   [src/credentials.ts](src/credentials.ts).
 - `jwtAuth` ([src/middleware/jwt-auth.ts](src/middleware/jwt-auth.ts)) decrypts the token on every
-  request and sets `req.scopes`/`req.credentials`. Routes call
-  `requireScope('habits-share:read')`; MCP tools call `requireMcpScope`/`requireMcpCredentials`
-  from [src/mcp/auth-context.ts](src/mcp/auth-context.ts) (an `AsyncLocalStorage`, since MCP tool
-  handlers don't get `req` directly).
+  request and sets `req.scopes`/`req.credentials`. Routes call `requireScope('habits-share:read')`.
 - The only scope today is `habits-share:read` — reader tokens from habits-server are read-only
   anyway, so there is no write path here. See [src/scopes.ts](src/scopes.ts).
 - Getting a share's credentials in the first place: `npm run redeem-invite -- "<invite-url>"
@@ -62,32 +56,21 @@ credentials — see that repo's `CLAUDE.md` for the full rationale.
   credentials file for `generate-token`. The share key (the link's `#k=` fragment) only ever
   touches that one local process — this server never stores it.
 
-### Route and MCP tool pattern
+### Route pattern
 
 Mirrors `com_oliverlorenz_api`: each domain (there is currently one, `habits-share`) exports
-`openApiPaths`, `createXxxRouter(service)` and the service class itself, wired together in
-[src/app.ts](src/app.ts). [src/openapi.ts](src/openapi.ts) merges every route module's
-`openApiPaths` into one spec, served at `/docs`. **When you add a route, add its `openApiPaths`
-entry too.**
-
-MCP tools live in [src/mcp/tools/habits-share.ts](src/mcp/tools/habits-share.ts), registered by
-[src/mcp/mcp-server.ts](src/mcp/mcp-server.ts) and served over Streamable HTTP at `/mcp` by
-[src/mcp/mcp-router.ts](src/mcp/mcp-router.ts). Every tool and route that returns a collection
-accepts an optional `fields` parameter (see
-[src/routes/habits-share/fields.ts](src/routes/habits-share/fields.ts)) and returns only a small
-default set when it's omitted — the goal is responses that fit comfortably in a model's context
-window. Tabular MCP output (the habit list, a share's entries) is TSV with a header row, not JSON;
-see `com_oliverlorenz_api`'s `CLAUDE.md` for why.
+`openApiPaths`, `createXxxRouter(service)` and is wired together in [src/app.ts](src/app.ts).
+[src/openapi.ts](src/openapi.ts) merges every route module's `openApiPaths` into one spec, served
+at `/docs`. **When you add a route, add its `openApiPaths` entry too.** Every route that returns a
+collection accepts an optional `fields` parameter and returns only a small default set when it's
+omitted.
 
 ### Test conventions
 
-- Tests use `supertest` against a real Express app (`createApp()`), including MCP tool calls —
-  POST a JSON-RPC body to `/mcp` and parse the SSE `data:` line, exactly like
-  `com_oliverlorenz_api`'s `src/mcp/*.test.ts`. There is no `vi.mock` of
+- Tests use `supertest` against a real Express app (`createApp()`). There is no `vi.mock` of
   `@improvemess/lib-habits-share` at the module level; instead, `createApp()` takes an optional
-  `HabitsShareService` so tests inject one backed by `vi.fn()`.
-- `src/__tests__/setup.ts` sets `JWT_SECRET`/`TOKEN_MASTER_SECRET` for tests;
-  `src/__tests__/auth.ts`'s `bearer()` issues a token quickly.
+  `HabitOverviewService` so tests inject one backed by `vi.fn()`.
+- `src/__tests__/setup.ts` sets `JWT_SECRET`/`TOKEN_MASTER_SECRET` for tests.
 - Coverage threshold is 80% on all metrics.
 - No `test.only`/`describe.only` (`no-only-tests/no-only-tests`, test files only).
 

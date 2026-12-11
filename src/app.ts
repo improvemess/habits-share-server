@@ -8,7 +8,6 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createTokenRouter } from './routes/token.js';
 import { HabitOverviewService } from '@improvemess/lib-habits-share';
 import { createHabitsShareRouter } from './routes/habits-share/index.js';
-import { createMcpRouter } from './mcp/mcp-router.js';
 import { openApiSpec } from './openapi.js';
 
 const tokenRateLimit = rateLimit({
@@ -39,7 +38,6 @@ export function createApp(habitsShareService?: HabitOverviewService): express.Ap
 
   app.use('/api/v1/token', tokenRateLimit, createTokenRouter());
   app.use('/api/v1/habits-share', jwtAuth, createHabitsShareRouter(habitsShare));
-  app.use('/mcp', jwtAuth, createMcpRouter(habitsShare));
 
   app.get('/', (_req: Request, res: Response) => {
     res.redirect(302, '/docs');
