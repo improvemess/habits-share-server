@@ -13,6 +13,22 @@ shares — habits a friend shared with you via
 - **API and MCP:** a small REST API under `/api/v1`, and the same functionality as MCP tools under
   `/mcp`, so an LLM can list and read shared habits directly.
 
+## Which server should I use?
+
+There are two ways to let an LLM read habits shared with you:
+
+| | `habits-share-server` (this repo) | [`habits-mcp-server`](https://github.com/improvemess/habits-mcp-server) |
+| --- | --- | --- |
+| Hosting | Self-hosted, for yourself | One public, multi-tenant instance |
+| Users | Single user | Many users, each sees only their own shares |
+| Setup | Redeem invites locally, issue an API token | Connect Claude.ai via OAuth, add invite links in the browser |
+| State | None; credentials live encrypted in your token | Encrypted blob per user, keyed by a connect code |
+| Trust | You run it, you trust yourself | The operator can read habits while a request is processed |
+
+Use this server if you want full control and are happy to run it yourself. Use the multi-tenant
+server if you just want to connect Claude.ai without hosting anything. Both read shares through
+the same library and expose the same read tools, so their behavior should not diverge.
+
 ## Getting a share's credentials
 
 1. A friend invites you from their `habits-server`; you receive an invite link like
