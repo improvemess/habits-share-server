@@ -3,11 +3,11 @@ import request from 'supertest';
 import type { Application } from 'express';
 import { bearer } from '../../__tests__/auth.js';
 import { createApp } from '../../app.js';
-import type { HabitsShareService } from '../../routes/habits-share/index.js';
 import type {
   HabitEntriesResult,
   HabitListItem,
-} from '../../routes/habits-share/habits-share.types.js';
+  HabitOverviewService,
+} from '@improvemess/lib-habits-share';
 
 interface RpcResponse {
   result?: {
@@ -72,7 +72,7 @@ const habitEntries: HabitEntriesResult = {
 describe('habits_share_list', () => {
   it('returns a TSV table with the default fields', async () => {
     const listShares = vi.fn().mockResolvedValue([habitListItem]);
-    const app = createApp({ listShares } as unknown as HabitsShareService);
+    const app = createApp({ listShares } as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read'], { habitsShare: { shares: [shareEntry] } });
 
     const { result } = await rpc(app, auth, 'habits_share_list', {});
@@ -85,7 +85,7 @@ describe('habits_share_list', () => {
 
   it('honors a custom fields selection', async () => {
     const listShares = vi.fn().mockResolvedValue([habitListItem]);
-    const app = createApp({ listShares } as unknown as HabitsShareService);
+    const app = createApp({ listShares } as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read'], { habitsShare: { shares: [shareEntry] } });
 
     const { result } = await rpc(app, auth, 'habits_share_list', { fields: ['shareId', 'name'] });
@@ -95,7 +95,7 @@ describe('habits_share_list', () => {
   });
 
   it('rejects a token missing the scope', async () => {
-    const app = createApp({} as unknown as HabitsShareService);
+    const app = createApp({} as unknown as HabitOverviewService);
     const auth = await bearer([], { habitsShare: { shares: [shareEntry] } });
 
     const { result } = await rpc(app, auth, 'habits_share_list', {});
@@ -104,7 +104,7 @@ describe('habits_share_list', () => {
   });
 
   it('reports missing credentials', async () => {
-    const app = createApp({} as unknown as HabitsShareService);
+    const app = createApp({} as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read']);
 
     const { result } = await rpc(app, auth, 'habits_share_list', {});
@@ -117,7 +117,7 @@ describe('habits_share_list', () => {
 describe('habits_share_get_entries', () => {
   it('returns a summary line and a TSV entries table', async () => {
     const getEntries = vi.fn().mockResolvedValue(habitEntries);
-    const app = createApp({ getEntries } as unknown as HabitsShareService);
+    const app = createApp({ getEntries } as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read'], { habitsShare: { shares: [shareEntry] } });
 
     const { result } = await rpc(app, auth, 'habits_share_get_entries', { habit: 'share-1' });
@@ -130,7 +130,7 @@ describe('habits_share_get_entries', () => {
 
   it('forwards "since" to the service', async () => {
     const getEntries = vi.fn().mockResolvedValue(habitEntries);
-    const app = createApp({ getEntries } as unknown as HabitsShareService);
+    const app = createApp({ getEntries } as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read'], { habitsShare: { shares: [shareEntry] } });
 
     await rpc(app, auth, 'habits_share_get_entries', { habit: 'share-1', since: 2 });
@@ -140,7 +140,7 @@ describe('habits_share_get_entries', () => {
 
   it('reports an unknown share as an error', async () => {
     const getEntries = vi.fn().mockResolvedValue(undefined);
-    const app = createApp({ getEntries } as unknown as HabitsShareService);
+    const app = createApp({ getEntries } as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read'], { habitsShare: { shares: [shareEntry] } });
 
     const { result } = await rpc(app, auth, 'habits_share_get_entries', { habit: 'unknown' });
@@ -151,7 +151,7 @@ describe('habits_share_get_entries', () => {
 
   it('reports a read failure as an error', async () => {
     const getEntries = vi.fn().mockRejectedValue(new Error('wrong key'));
-    const app = createApp({ getEntries } as unknown as HabitsShareService);
+    const app = createApp({ getEntries } as unknown as HabitOverviewService);
     const auth = await bearer(['habits-share:read'], { habitsShare: { shares: [shareEntry] } });
 
     const { result } = await rpc(app, auth, 'habits_share_get_entries', { habit: 'share-1' });
